@@ -1,33 +1,55 @@
-# BambooSR reproducibility package
+<p align="center">
+  <img src="logo.png" width="140" alt="BambooSR">
+</p>
 
-**Repository:** https://github.com/SeanDF333/BambooSR
+<h1 align="center">BambooSR</h1>
 
-This repository contains code for BambooSR and the paper baselines, plus documentation for the final channel-aligned simulation benchmark and the fixed 5,583-event Run 2 wall sample. The versioned data files are prepared for separate distribution as GitHub Release assets. See [RELEASE_DECISIONS.md](RELEASE_DECISIONS.md) for the owner's release confirmation, [LICENSE](LICENSE) for the MIT code license, and [DATA_LICENSE.md](DATA_LICENSE.md) for the CC BY 4.0 dataset license.
+<p align="center">
+  Super-Resolving Dark Matter Detection with Physics-Aware Implicit Neural Representation<br>
+  <strong>ICLR 2027</strong>
+</p>
 
-The model consumes 169 top-PMT counts with physical PMT3 masked. It predicts a continuous nonnegative field, then integrates it over 1,261 virtual photocathodes. The released HR labels are geometry-derived counts from the same simulated photon realization, not a full electronics or R7057 response simulation.
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.31909">Paper</a> ·
+  <a href="https://huggingface.co/datasets/SeanDF/BambooSR-Benchmark">Dataset</a> ·
+  <a href="https://huggingface.co/papers/2612.31909">Hugging Face Papers</a> ·
+  <a href="https://github.com/SeanDF333/BambooSR/raw/main/bamboosr.pt">Weights</a>
+</p>
 
-## Setup
+BambooSR reconstructs a continuous light field from 169 PandaX-4T sensor readings and integrates it over 1,261 virtual photocathodes. The pretrained model includes the sensor geometry and integration weights.
 
-After the versioned GitHub Release is published, download `bamboosr_sim_benchmark_v1.h5` and `bamboosr_wall_run2_5583_v1.npz` into `data/`. Check their SHA256 hashes against `MANIFEST.json`. Create an environment using `environment.yml`, or install `requirements.txt` into a Python 3.10 environment. A CUDA GPU is recommended for full neural training. Run commands from this directory. Checkpoints are produced locally; none are bundled.
+## Quick start
 
-```bash
-python validate_release.py --sim-data data/bamboosr_sim_benchmark_v1.h5 --wall-data data/bamboosr_wall_run2_5583_v1.npz
-python train.py --config configs/bamboosr.yaml --data data/bamboosr_sim_benchmark_v1.h5 --output runs/bamboosr_seed42
-python evaluate_simulation.py --config configs/bamboosr.yaml --data data/bamboosr_sim_benchmark_v1.h5 --checkpoint runs/bamboosr_seed42/best.pt --output results/bamboosr_test.json
-python infer_wall.py --config configs/bamboosr.yaml --wall-data data/bamboosr_wall_run2_5583_v1.npz --checkpoint runs/bamboosr_seed42/best.pt --output wall_predictions/bamboosr.npz
-python analyze_wall.py --config configs/wall.yaml --wall-data data/bamboosr_wall_run2_5583_v1.npz --input wall_predictions/bamboosr.npz --output results/bamboosr_wall.json
-```
+Clone this repository and install PyTorch. For standalone inference, you only need [model.py](model.py) and [bamboosr.pt](bamboosr.pt) in the same directory.
 
-The wall analysis reports the fitted inward split-normal width `sigma_left_mm` after a shared two-fold, 24-sector cross-calibration. This is a boundary-width proxy, not event-level XY error.
+~~~python
+import torch
+from model import load_model
 
-Use `configs/direct.yaml` and `configs/neural_control.yaml` for the controlled variants. Use `configs/ffn.yaml`, `siren.yaml`, `wire.yaml`, or `sasnet.yaml` with `train.py` for neural baselines. Evaluate each validation-selected `best.pt` with `evaluate_simulation.py`. Geometric baselines need no training:
+model = load_model()  # or load_model(device="cuda")
+lr = torch.ones(1, 169)  # replace with a batch of sensor readings
+hr = model(lr)
+print(hr.shape)  # torch.Size([1, 1261])
+~~~
 
-```bash
-python evaluate_geometric.py --data data/bamboosr_sim_benchmark_v1.h5 --method area
-python evaluate_geometric.py --data data/bamboosr_sim_benchmark_v1.h5 --method nearest
-python evaluate_geometric.py --data data/bamboosr_sim_benchmark_v1.h5 --method idw
-```
+Use nonnegative charges in photoelectrons in benchmark channel order. The model masks PMT3 and normalizes each event internally.
 
-Read [DATA_CARD.md](DATA_CARD.md) for data semantics and [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for protocol details. [RELEASE_AUDIT.md](RELEASE_AUDIT.md) records checks and unresolved items. The model source is `src/bamboo_sr_v3/model.py`; `src/bamboo_sr/train.py` is the shared released training loop. The source retains the final event encoder, physics head, adapter, count renderer, and Poisson loss. Only obsolete v1-only branches were removed from the copied shared trainer.
+## Benchmark inference
 
-The benchmark's original test split was inspected during method development; report it as a held-out split for checkpoint selection, not as a wholly untouched method-development holdout. Do not load an untrusted checkpoint: PyTorch checkpoint deserialization can execute code.
+Install the dependencies and download the [Run 2 wall sample](https://huggingface.co/datasets/SeanDF/BambooSR-Benchmark/resolve/main/data/bamboosr_wall_run2_5583_v1.npz) or the [simulation benchmark](https://huggingface.co/datasets/SeanDF/BambooSR-Benchmark/resolve/main/data/bamboosr_sim_benchmark_v1.h5) into the repository directory.
+
+~~~bash
+pip install torch numpy h5py
+
+python infer.py wall bamboosr_wall_run2_5583_v1.npz
+python infer.py sim bamboosr_sim_benchmark_v1.h5
+~~~
+
+Add <code>--limit 8</code> for a quick test. Inference uses CUDA when available. Both commands save the original event indices and predicted counts as <code>event_index</code> and <code>hr</code>.
+
+| Sample | Output | Evaluation |
+| --- | --- | --- |
+| 5,583 real wall events | wall_predictions.npz | No measured HR ground truth |
+| 11,280 simulated test events | sim_predictions.npz | Reports channel RMSE in PE/channel |
+
+The [MIT license](LICENSE) covers this repository. The benchmark is distributed separately under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
