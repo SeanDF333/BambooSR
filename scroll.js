@@ -410,7 +410,13 @@ function update(time) {
     fieldValue = mix(fieldOverride.from, fieldOverride.value, amount);
     if (amount < 1) requestUpdate();
   }
-  drawField(fieldValue);
+  if (fieldTop < screenHeight * 2) {
+    if (!fieldReady) {
+      prepareField();
+      fieldReady = true;
+    }
+    drawField(fieldValue);
+  }
   const current = fieldTop < screenHeight * .5 ? 3 : underground.getBoundingClientRect().top < screenHeight * .5 ? 2
     : mountain.getBoundingClientRect().top < screenHeight * .5 ? 1 : 0;
   for (const [index, item] of chapterLinks.entries()) {
@@ -438,9 +444,15 @@ replayDetector.addEventListener("click", () => {
   requestUpdate();
 });
 
-prepareField();
+let fieldReady = false;
+function loadCave() {
+  journey.style.setProperty("--cave-image", 'url("assets/cavern.webp")');
+  removeEventListener("scroll", loadCave);
+  removeEventListener("load", loadCave);
+}
+addEventListener("scroll", loadCave, {passive:true});
+addEventListener("load", loadCave);
 resizeParticle();
-drawField(0);
 requestUpdate();
 addEventListener("scroll", requestUpdate, { passive: true });
 addEventListener("resize", () => { resizeParticle(); requestUpdate(); });
@@ -580,7 +592,7 @@ reducedMotion.addEventListener("change", () => {
  for(const button of document.querySelectorAll('.pair button')){
    button.onclick=()=>{
      const img=view.querySelector('img');
-     img.src=button.firstChild.src;
+     img.src=button.firstChild.dataset.full;
      img.alt=button.firstChild.alt;
      view.showModal();
    };

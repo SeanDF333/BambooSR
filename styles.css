@@ -48,7 +48,7 @@ a { color: inherit; text-decoration: none; }
 }
 .cavern {
   background-color: #1d2c25;
-  background-image: url("assets/cavern.webp");
+  background-image: var(--cave-image,none);
   background-position: center 53%;
   transform-origin: 69% 54%;
   opacity: 0;
@@ -227,7 +227,7 @@ footer { position: relative; display: flex; align-items: center; justify-content
   .cavern, .particle { display: none; }
   .mountain { background: #e2e7d9 url("assets/jinping.webp") center / cover no-repeat; }
   .mountain .scene-copy { background: #efeee4e8; padding: 1rem; }
-  .underground { background: linear-gradient(90deg, #111c17e0, transparent 70%), url("assets/cavern.webp") 69% center / cover no-repeat; }
+  .underground { background: linear-gradient(90deg, #111c17e0, transparent 70%), var(--cave-image,none) 69% center / cover no-repeat; }
   .field-scroll { min-height: 0; }
   .field-screen { position: relative; }
 }

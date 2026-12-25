@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#efeee4">
   <meta name="description" content="Explore PandaX-4T beneath Jinping Mountain and see how BambooSR reconstructs a continuous light field from sparse detector readouts.">
   <title>BambooSR | Super-Resolving Dark Matter Detection</title>
-  <link rel="icon" href="assets/logo.png">
+  <link rel="preload" as="image" href="assets/jinping.webp" fetchpriority="high">
+  <link rel="icon" href="assets/logo.webp">
   <link rel="stylesheet" href="styles.css">
   <script src="pmt-centers.js" defer></script>
   <script src="scroll.js" defer></script>
@@ -15,7 +16,7 @@
   <a class="skip" href="#journey">Skip to content</a>
   <header class="top">
     <a class="brand" href="#top" aria-label="BambooSR home">
-      <img src="assets/logo.png" alt="" width="42" height="42">
+      <img src="assets/logo.webp" alt="" width="42" height="42">
       <span>BambooSR</span>
     </a>
     <nav class="resources" aria-label="Research"><a class="resource" href="#method">Method</a><a class="resource" href="#results">Results</a><a class="resource" href="#outlook">Outlook</a><a class="resource" href="#paper">Paper</a><a class="resource" href="#code">Code</a><a class="resource" href="#resources">Resources ↓</a></nav>
@@ -70,7 +71,7 @@
             <div class="detector-links">
               <a class="detail-link" href="#inside">Inside the detector</a>
               <a class="pandax-link" href="https://pandax.sjtu.edu.cn/" target="_blank" rel="noopener noreferrer" aria-label="Visit the official PandaX Collaboration website (opens in a new tab)">
-                <img src="assets/pandax-logo.png" alt="PandaX Collaboration">
+                <img loading="lazy" src="assets/pandax-logo.webp" alt="PandaX Collaboration">
               </a>
             </div>
           </div>
@@ -128,7 +129,7 @@
       <p>Some S2 photons reach a sensor directly. Others reflect off the detector wall. BambooSR uses both paths to estimate how much light falls between sensors, especially near the boundary.</p>
     </div>
     <figure class="plate">
-      <button type="button" id="zoom" aria-label="Enlarge the BambooSR architecture diagram"><img src="assets/architecture.png" alt="An event encoder and Fourier coordinates feed an implicit field. Direct and reflected light features adapt the field before integration over each virtual photocathode."></button>
+      <button type="button" id="zoom" aria-label="Enlarge the BambooSR architecture diagram"><img loading="lazy" decoding="async" style="aspect-ratio:2600/1341" src="assets/architecture.png" alt="An event encoder and Fourier coordinates feed an implicit field. Direct and reflected light features adapt the field before integration over each virtual photocathode."></button>
       <figcaption><span>BambooSR &nbsp; / &nbsp; Physics-aware implicit neural representation</span><button type="button" id="enlarge">Enlarge ↗</button></figcaption>
     </figure>
     <div class="steps">
@@ -177,7 +178,7 @@
   <div class="sheet">
     <div class="folio">Results &nbsp; / &nbsp; Cross-layout evaluation</div>
     <div class="spread"><h2>One field,<br>three layouts</h2><p>We kept the trained model and the 169 input sensors fixed. Changing only the virtual sensor footprints let us evaluate two new output layouts without retraining. BambooSR had the lowest channel RMSE among the tested methods on all three.</p></div>
-    <figure class="plate layouts"><img src="assets/layouts.png" alt="Three simulated output arrays with 397, 1,261 and 1,951 channels, using 46, 25 and 20 mm photocathodes.">
+    <figure class="plate layouts"><img loading="lazy" decoding="async" style="aspect-ratio:1800/712" src="assets/layouts.png" alt="Three simulated output arrays with 397, 1,261 and 1,951 channels, using 46, 25 and 20 mm photocathodes.">
       <div class="scores"><span>5.727<small>New layout</small></span><span>2.185<small>Training layout</small></span><span>1.630<small>New layout</small></span></div>
       <figcaption>RMSE in PE/channel. Sensor area changes the count scale, so compare methods within each layout.</figcaption>
     </figure>
@@ -222,8 +223,8 @@
     <aside id="keepsakes" aria-label="BambooSR collector cards">
       <div class="folio">ICLR 2027 &nbsp; / &nbsp; P 001</div>
       <div class="pair">
-        <button aria-label="View the ink edition"><img loading="lazy" src="assets/ink.png" alt="BambooSR · A panda in a straw cape fishing among misty mountains"></button>
-        <button aria-label="View the oil edition"><img loading="lazy" src="assets/oil.png" alt="BambooSR · A panda in a straw cape fishing under the moon"></button>
+        <button aria-label="View the ink edition"><img loading="lazy" style="aspect-ratio:5/7" src="assets/ink.webp" data-full="assets/ink.png" alt="BambooSR · A panda in a straw cape fishing among misty mountains"></button>
+        <button aria-label="View the oil edition"><img loading="lazy" style="aspect-ratio:5/7" src="assets/oil.webp" data-full="assets/oil.png" alt="BambooSR · A panda in a straw cape fishing under the moon"></button>
       </div>
       <p>“PandaX caught Dark Matter on a bare bamboo rod.<br>INR painted its scales in light.”</p>
     </aside>
@@ -233,7 +234,7 @@
   </main>
 
   <footer>
-    <a class="brand" href="#top" aria-label="BambooSR home"><img src="assets/logo.png" alt="" width="42" height="42"><span>BambooSR</span></a>
+    <a class="brand" href="#top" aria-label="BambooSR home"><img src="assets/logo.webp" alt="" width="42" height="42"><span>BambooSR</span></a>
     <a class="resource" href="#top">Back to top ↑</a>
   </footer>
 </body>
