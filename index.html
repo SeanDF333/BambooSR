@@ -446,12 +446,12 @@ html:has(#arrival[open]){overflow:hidden}
 <ellipse cx="23" cy="49" rx="12" ry="7" transform="rotate(-30 23 49)"/><ellipse cx="59" cy="51" rx="11" ry="7" transform="rotate(-26 59 51)"/>
 </g></svg></div>
 <output>0%</output>
-<div hidden class="options"><button type="button" id="again">Retry</button><button type="button" id="lite">Enter with previews</button></div>
+<div hidden class="options"><button type="button" id="lite">Enter with previews</button></div>
 </div></dialog>
 <script>
 const arrival=document.querySelector('#arrival');
 arrival.showModal();
-arrival.oncancel=e=>e.preventDefault();
+arrival.oncancel=e=>{ e.preventDefault(); finishArrival(); };
 const statusText=arrival.querySelector('output'), stem=arrival.querySelector('.stem'), choices=arrival.querySelector('.options');
 let score=0, prepared=false, slow, leaving=false;
 const backgrounds=['jinping','cavern'].map(name=>({name,image:new Image(),ready:false,loaded:false}));
@@ -466,34 +466,25 @@ function finishArrival(){
  if(leaving)return;
  leaving=true;
  clearTimeout(slow);
+ clearTimeout(offerPreview);
  choices.hidden=true;
  setTimeout(()=>{arrival.classList.add('fade');setTimeout(()=>arrival.close(),360)},score===100?480:0);
 }
-function delayed(){
- if(leaving)return;
- statusText.textContent='Waiting for HD backgrounds';
- choices.hidden=false;
-}
-async function loadScenes(){
- choices.hidden=true;
- clearTimeout(slow);
- slow=setTimeout(delayed,10000);
- statusText.textContent=score+'%';
- for(const bg of backgrounds){
-   if(bg.ready||bg.pending)continue;
-   bg.pending=true;
-   const img=bg.image;
-   img.onload=()=>{if(!bg.loaded){bg.loaded=true;credit(30)}};
-   img.src='assets/'+bg.name+'.webp';
-   img.decode().then(()=>{
-     if(!bg.loaded){bg.loaded=true;credit(30)}
-     bg.ready=true;credit(10);
-   }).catch(delayed).finally(()=>bg.pending=false);
- }
-}
-document.querySelector('#again').onclick=loadScenes;
+const offerPreview=setTimeout(()=>{if(!leaving) choices.hidden=false},2500);
+slow=setTimeout(finishArrival,6000);
 document.querySelector('#lite').onclick=finishArrival;
-loadScenes();
+for(const bg of backgrounds){
+ const img=bg.image;
+ img.onload=()=>{if(!bg.loaded){bg.loaded=true;credit(30)}};
+ img.src='assets/'+bg.name+'.webp';
+ img.decode().then(()=>{
+   if(!bg.loaded){bg.loaded=true;credit(30)}
+   bg.ready=true;
+   credit(10);
+ }).catch(()=>{
+   if(!leaving) choices.hidden=false;
+ });
+}
 </script>
   <a class="skip" href="#journey">Skip to content</a>
   <header class="top">
