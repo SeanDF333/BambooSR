@@ -587,3 +587,11 @@ reducedMotion.addEventListener("change", () => {
  }
  view.onclick=()=>view.close();
 })();
+
+const affiliations = document.querySelector(".credits details");
+const mobileHero = window.matchMedia("(max-width: 730px)");
+function updateAffiliations() {
+  affiliations.open = !mobileHero.matches;
+}
+updateAffiliations();
+mobileHero.addEventListener("change", updateAffiliations);

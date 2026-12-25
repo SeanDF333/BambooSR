@@ -370,3 +370,23 @@ footer { position: relative; display: flex; align-items: center; justify-content
   .top .resources a.resource {font-size:clamp(10px,2.6vw,13px)}
 }
 @media(max-width:375px){.top .resources a.resource[href="#resources"]{display:none}}
+.credits{margin-top:24px;width:min(41vw,535px);color:#19392c}
+.credits .authors{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0;font:clamp(14px,1.18vw,17px)/1.55 Georgia,serif}
+.credits span{white-space:nowrap}
+.credits sup{font:10px Arial;color:#49634e}
+.credits details{margin-top:13px;font:13px/1.65 Arial;color:#364e41}
+.credits summary{cursor:pointer;width:fit-content}
+.credits details[open] summary{display:none}
+.hero .unroll{margin-top:18px}
+@media(max-width:730px){
+.credits{width:100%;margin-top:16px}
+.credits .authors{gap:2px 10px}
+.credits details{font-size:12px}
+.hero-copy{margin-top:0}
+.hero{align-items:flex-start;padding-top:max(95px,14svh)}
+}
+@media(max-width:730px){.credits details[open] summary{display:list-item;margin-bottom:6px}}
+@media(min-width:1100px){.credits .authors{max-width:27em}}
+@media(max-width:850px){.top .resources a.resource[href="#paper"],.top .resources a.resource[href="#code"]{display:inline}}
+@media(max-width:570px){.top:not(.past) .resources a.resource[href="#paper"]{display:inline}}
+@media(max-width:420px){.top .resources a.resource[href="#resources"]{display:none}}
