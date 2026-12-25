@@ -588,16 +588,34 @@ reducedMotion.addEventListener("change", () => {
     seq(3,i=>glow(i*32-32,0))+seq(3,i=>dot(i*32-32,0,5,'class="bead"'));
 })();
 (() => {
- const view=document.querySelector('#keepsake');
- for(const button of document.querySelectorAll('.pair button')){
-   button.onclick=()=>{
-     const img=view.querySelector('img');
-     img.src=button.firstChild.dataset.full;
-     img.alt=button.firstChild.alt;
+ const view = document.querySelector('#keepsake');
+ const img = view.querySelector('img');
+ let request = 0;
+ const preload = new IntersectionObserver(entries => {
+   if (!entries.some(entry => entry.isIntersecting)) return;
+   document.querySelectorAll('.pair img').forEach(card => card.loading = 'eager');
+   preload.disconnect();
+ }, {rootMargin: '2500px 0px'});
+ preload.observe(document.querySelector('#resources'));
+ for (const button of document.querySelectorAll('.pair button')) {
+   button.onclick = async () => {
+     const token = ++request;
+     const card = button.querySelector('img');
+     img.src = card.src;
+     img.alt = card.alt;
+     img.style.background = card.style.background;
+     img.style.width = 'min(92vw,60.71vh)';
+     img.style.aspectRatio = '5/7';
      view.showModal();
+     const full = new Image();
+     full.src = card.dataset.full;
+     try {
+       await full.decode();
+       if (view.open && token === request) img.src = full.src;
+     } catch { /* Keep the preview if the original is unavailable. */ }
    };
  }
- view.onclick=()=>view.close();
+ view.onclick = () => view.close();
 })();
 
 const affiliations = document.querySelector(".credits details");
