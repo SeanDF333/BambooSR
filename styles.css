@@ -361,3 +361,12 @@ footer { position: relative; display: flex; align-items: center; justify-content
 #keepsake::backdrop{background:#081c17ed}
 #keepsake form{text-align:right}
 #keepsake button{color:#fff;font-size:28px;padding:0 8px}
+
+.archive nav a {scroll-margin-top:clamp(100px,30vh,320px)}
+.archive nav a:target {color:#785a17;border-color:currentColor}
+@media(max-width:720px){
+  .top .brand span {display:none}
+  .top .resources {gap:2vw}
+  .top .resources a.resource {font-size:clamp(10px,2.6vw,13px)}
+}
+@media(max-width:375px){.top .resources a.resource[href="#resources"]{display:none}}
